@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Account | ALPHA CLOTHING</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #f2f2f2;
+        }
+
+        .signup-box {
+            max-width: 380px;
+            margin: 60px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px #ccc;
+        }
+
+        h2 {
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: black;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        a {
+            color: black;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="signup-box">
+
+        <h2>ALPHA CLOTHING</h2>
+        <h3>Create Your Account</h3>
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="text" name="username"
+                   placeholder="Create Username" required>
+
+            <input type="email" name="email"
+                   placeholder="Email Address" required>
+
+            <input type="password" name="password"
+                   placeholder="Create Password" required>
+
+            <button type="submit">CREATE ACCOUNT</button>
+        </form>
+
+        <p>
+            Already have an account?
+            <a href="{% url 'customer_login' %}">Login</a>
+        </p>
+
+        <p><a href="/">Back to Home</a></p>
+
+    </div>
+
+</body>
+</html>

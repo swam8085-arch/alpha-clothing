@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Track Order | ALPHA CLOTHING</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #ccc;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .info {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .step {
+            padding: 18px;
+            margin: 12px 0;
+            border-left: 5px solid #ccc;
+            background: #f7f7f7;
+            border-radius: 5px;
+        }
+
+        .completed {
+            border-left-color: green;
+            background: #e9f7e9;
+        }
+
+        .current {
+            border-left-color: #007bff;
+            background: #eaf2ff;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: black;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Track Your Order</h1>
+
+        <div class="info">
+            <p><b>Order ID:</b> #{{ order.id }}</p>
+            <p><b>Customer:</b> {{ order.customer_name }}</p>
+            <p><b>Total Amount:</b> ₹{{ order.total_amount }}</p>
+            <p><b>Current Status:</b> {{ order.status }}</p>
+        </div>
+
+        {% with status=order.status %}
+        <div class="step {% if status == 'Pending' %}current{% elif status == 'Confirmed' or status == 'Shipped' or status == 'Delivered' %}completed{% endif %}">
+            <h3>1. Order Placed</h3>
+            <p>Your order has been received.</p>
+        </div>
+
+        <div class="step {% if status == 'Confirmed' %}current{% elif status == 'Shipped' or status == 'Delivered' %}completed{% endif %}">
+            <h3>2. Order Confirmed</h3>
+            <p>Your order has been confirmed.</p>
+        </div>
+
+        <div class="step {% if status == 'Shipped' %}current{% elif status == 'Delivered' %}completed{% endif %}">
+            <h3>3. Shipped</h3>
+            <p>Your order is on its way.</p>
+        </div>
+
+        <div class="step {% if status == 'Delivered' %}current completed{% endif %}">
+            <h3>4. Delivered</h3>
+            <p>Your order has been delivered.</p>
+        </div>
+
+        {% if status == 'Cancelled' %}
+        <div class="step current">
+            <h3>Order Cancelled</h3>
+            <p>This order has been cancelled.</p>
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <a href="{% url 'my_orders' %}" class="back">
+            ← Back to My Orders
+        </a>
+
+    </div>
+
+</body>
+</html>

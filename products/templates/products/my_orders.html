@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Orders | ALPHA CLOTHING</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            color: #222;
+        }
+
+        header {
+            background: #111;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+            header h1 {
+                margin: 0;
+                letter-spacing: 2px;
+            }
+
+        nav {
+            background: #222;
+            padding: 15px;
+            text-align: center;
+        }
+
+            nav a {
+                color: white;
+                text-decoration: none;
+                margin: 0 12px;
+                font-weight: bold;
+            }
+
+        .container {
+            max-width: 950px;
+            margin: 35px auto;
+            padding: 15px;
+        }
+
+        .order-card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px #ddd;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+        }
+
+        .status {
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .Pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .Confirmed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .Shipped {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .Delivered {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .Cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .product-row {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .total {
+            font-size: 19px;
+            font-weight: bold;
+            margin-top: 18px;
+        }
+
+        .track-btn {
+            display: inline-block;
+            background: black;
+            color: white;
+            padding: 11px 22px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+            .track-btn:hover {
+                background: #444;
+            }
+
+        .empty {
+            background: white;
+            padding: 45px 20px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 15px;
+            color: white;
+            background: #111;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        footer {
+            background: #111;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+        }
+
+        @media(max-width: 600px) {
+            nav a {
+                display: inline-block;
+                margin: 7px;
+            }
+
+            .order-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>ALPHA CLOTHING</h1>
+        <p>My Orders</p>
+    </header>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="{% url 'view_cart' %}">My Cart</a>
+        <a href="{% url 'my_orders' %}">My Orders</a>
+        <a href="{% url 'customer_logout' %}">Logout</a>
+    </nav>
+
+    <div class="container">
+
+        <h2>My Orders</h2>
+
+        {% if orders %}
+
+        {% for order in orders %}
+
+        <div class="order-card">
+
+            <div class="order-header">
+
+                <div>
+                    <h3>Order #{{ order.id }}</h3>
+
+                    <p>
+                        <b>Customer:</b>
+                        {{ order.customer_name }}
+                    </p>
+
+                    <p>
+                        <b>Order Date:</b>
+                        {{ order.created_at|date:"d M Y, h:i A" }}
+                    </p>
+                </div>
+
+                <div>
+                    <span class="status {{ order.status }}">
+                        {{ order.status }}
+                    </span>
+                </div>
+
+            </div>
+
+            <h3>Products</h3>
+
+            {% for item in order.items.all %}
+
+            <div class="product-row">
+
+                <p>
+                    <b>{{ item.product.name }}</b>
+                </p>
+
+                <p>
+                    Quantity: {{ item.quantity }}
+                </p>
+
+                <p>
+                    Price: ₹{{ item.price }}
+                </p>
+
+                <p>
+                    Subtotal:
+                    ₹{{ item.price|floatformat:0 }}
+                </p>
+
+            </div>
+
+            {% empty %}
+
+            <p>No product details available.</p>
+
+            {% endfor %}
+
+            <div class="total">
+                Total Amount: ₹{{ order.total_amount }}
+            </div>
+
+            <a href="{% url 'track_order' order.id %}"
+               class="track-btn">
+                Track Order
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+        {% else %}
+
+        <div class="empty">
+
+            <h2>No Orders Yet!</h2>
+
+            <p>You have not placed any order.</p>
+
+            <a href="/" class="back-btn">
+                Start Shopping
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <footer>
+        <p>© 2026 ALPHA CLOTHING. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>
