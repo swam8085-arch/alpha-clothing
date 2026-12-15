@@ -132,3 +132,4 @@ MAILERS = {
 MEDIA_URL = '/media/'
 
 MEDIA_ROOT = BASE_DIR / 'media'
+DEBUG = os.environ.get("DEBUG", "False") == "True"
