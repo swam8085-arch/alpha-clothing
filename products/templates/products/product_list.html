@@ -294,7 +294,13 @@
 
                     {% if product.image %}
 
-                    <img src="{% static product.image.name %}" alt="{{ product.name }}">
+                    {% if product.image.name == "products/OIP.webp" %}
+                    <img src="{% static 'products/OIP.webp' %}" alt="{{ product.name }}">
+                    {% elif product.image.name == "products/OIP_1.webp" %}
+                    <img src="{% static 'products/OIP_1.webp' %}" alt="{{ product.name }}">
+                    {% else %}
+                    <img src="{% static 'products/OIP.webp' %}" alt="{{ product.name }}">
+                    {% endif %}
 
                     {% else %}
 
