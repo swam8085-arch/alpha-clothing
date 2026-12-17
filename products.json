@@ -1,0 +1,30 @@
+[
+{
+  "model": "products.product",
+  "pk": 1,
+  "fields": {
+    "category": "T-Shirts",
+    "name": "Men's T-Shirt",
+    "price": 299,
+    "description": "Men's  Solid Black T-Shirt full cotton L size",
+    "size": "L",
+    "color": "Solid Black",
+    "stock": 1,
+    "image": "products/OIP.webp"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 2,
+  "fields": {
+    "category": "Jeans",
+    "name": "Man's Strait Fit",
+    "price": 1299,
+    "description": "BEST JEANS EVER",
+    "size": "32",
+    "color": "BLUE",
+    "stock": 1,
+    "image": "products/OIP_1.webp"
+  }
+}
+]
