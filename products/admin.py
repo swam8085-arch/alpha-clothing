@@ -18,9 +18,33 @@ class ProductAdmin(admin.ModelAdmin):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ('id', 'customer_name', 'mobile', 'total_amount', 'status', 'created_at')
-    search_fields = ('customer_name', 'mobile')
-    list_filter = ('status', 'created_at')
+    list_display = (
+        'id',
+        'customer_name',
+        'mobile',
+        'total_amount',
+        'status',
+        'payment_status',
+        'created_at'
+    )
+
+    search_fields = (
+        'customer_name',
+        'mobile',
+        'razorpay_order_id',
+        'razorpay_payment_id'
+    )
+
+    list_filter = (
+        'status',
+        'payment_status',
+        'created_at'
+    )
+
+    readonly_fields = (
+        'razorpay_order_id',
+        'razorpay_payment_id'
+    )
 
 
 @admin.register(OrderItem)
@@ -36,12 +60,18 @@ def custom_dashboard(request):
     delivered_orders = Order.objects.filter(status='Delivered').count()
 
     total_sales = (
-        Order.objects.filter(status='Delivered')
+        Order.objects.filter(
+            status='Delivered',
+            payment_status='Paid'
+        )
         .aggregate(total=Sum('total_amount'))['total'] or 0
     )
 
     monthly_data = (
-        Order.objects.filter(status='Delivered')
+        Order.objects.filter(
+            status='Delivered',
+            payment_status='Paid'
+        )
         .annotate(month=TruncMonth('created_at'))
         .values('month')
         .annotate(total=Sum('total_amount'))
@@ -67,11 +97,16 @@ def custom_dashboard(request):
         key = f"{year}-{month_number:02d}"
 
         chart_data.append({
-            'label': timezone.datetime(year, month_number, 1).strftime('%b %Y'),
+            'label': timezone.datetime(
+                year, month_number, 1
+            ).strftime('%b %Y'),
             'amount': sales_lookup.get(key, 0),
         })
 
-    max_sales = max((item['amount'] for item in chart_data), default=0)
+    max_sales = max(
+        (item['amount'] for item in chart_data),
+        default=0
+    )
 
     for item in chart_data:
         item['width'] = (
@@ -111,6 +146,7 @@ def custom_get_urls():
             name='custom_dashboard'
         ),
     ]
+
     return custom_urls + original_get_urls()
 
 

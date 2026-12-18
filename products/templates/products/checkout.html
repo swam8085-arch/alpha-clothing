@@ -3,6 +3,9 @@
 <html>
 <head>
     <title>ALPHA CLOTHING - Checkout</title>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
     <style>
         body {
             font-family: Arial;
@@ -33,16 +36,105 @@
             width: 100%;
             border: none;
             cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .error {
+            color: red;
         }
     </style>
 </head>
+
 <body>
+<div class="container">
 
-    <div class="container">
-        <h1>ALPHA CLOTHING</h1>
-        <h2>Checkout</h2>
+    <h1>ALPHA CLOTHING</h1>
+    <h2>Checkout</h2>
 
-        <h3>Order Total: ₹{{ total }}</h3>
+    <h3>Order Total: ₹{{ total }}</h3>
+
+    {% if payment_ready %}
+
+        <h3>Order #{{ order_id }}</h3>
+
+        <button type="button" id="pay-button">
+            Pay ₹{{ total }} Now
+        </button>
+
+        <p id="payment-message"></p>
+
+        <script>
+            const options = {
+                key: "{{ razorpay_key_id|escapejs }}",
+                amount: "{{ amount_paise }}",
+                currency: "INR",
+                name: "ALPHA CLOTHING",
+                description: "Order Payment",
+                order_id: "{{ razorpay_order_id|escapejs }}",
+
+                handler: function (response) {
+                    const formData = new FormData();
+
+                    formData.append(
+                        "razorpay_payment_id",
+                        response.razorpay_payment_id
+                    );
+
+                    formData.append(
+                        "razorpay_order_id",
+                        response.razorpay_order_id
+                    );
+
+                    formData.append(
+                        "razorpay_signature",
+                        response.razorpay_signature
+                    );
+
+                    formData.append("order_id", "{{ order_id }}");
+
+                    fetch("{% url 'verify_razorpay_payment' %}", {
+                        method: "POST",
+                        headers: {
+                            "X-CSRFToken": "{{ csrf_token }}"
+                        },
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.location.href = "/my-orders/";
+                        } else {
+                            document.getElementById("payment-message").innerText =
+                                data.message || "Payment verification failed.";
+                        }
+                    })
+                    .catch(() => {
+                        document.getElementById("payment-message").innerText =
+                            "Verification could not be completed. Check My Orders before retrying.";
+                    });
+                },
+
+                modal: {
+                    ondismiss: function () {
+                        document.getElementById("payment-message").innerText =
+                            "Payment window closed. Your order is still unpaid.";
+                    }
+                },
+
+                theme: {
+                    color: "#000000"
+                }
+            };
+
+            const razorpay = new Razorpay(options);
+
+            document.getElementById("pay-button").onclick = function (e) {
+                razorpay.open();
+                e.preventDefault();
+            };
+        </script>
+
+    {% else %}
 
         <form method="POST">
             {% csrf_token %}
@@ -61,9 +153,11 @@
                       placeholder="Delivery Address"
                       required></textarea>
 
-            <button type="submit">Place Order</button>
+            <button type="submit">Continue to Payment</button>
         </form>
-    </div>
 
+    {% endif %}
+
+</div>
 </body>
 </html>

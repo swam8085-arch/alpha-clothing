@@ -20,6 +20,7 @@ urlpatterns = [
     path('logout/', views.customer_logout, name='customer_logout'),
 
     path('my-orders/', views.my_orders, name='my_orders'),
-
     path('track-order/<int:order_id>/', views.track_order, name='track_order'),
+
+    path('payment/verify/', views.verify_razorpay_payment, name='verify_razorpay_payment'),
 ]
