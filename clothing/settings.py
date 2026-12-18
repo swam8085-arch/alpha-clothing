@@ -18,15 +18,17 @@ ALLOWED_HOSTS = os.environ.get(
 ).split(',')
 
 INSTALLED_APPS = [
+    'cloudinary_storage',
+    'cloudinary',
+
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
     'products',
-'cloudinary_storage',
-'cloudinary',
 ]
 
 MIDDLEWARE = [
