@@ -1,0 +1,294 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<style>
+#content {
+    background: #f5f5f5;
+}
+
+.alpha-header {
+    background: #111;
+    color: white;
+    padding: 28px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.alpha-header h1 {
+    color: white;
+    font-size: 30px;
+    margin: 0;
+    letter-spacing: 3px;
+}
+
+.alpha-header p {
+    color: #ccc;
+    margin-bottom: 0;
+}
+
+.alpha-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(190px,1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.alpha-card {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid #e5e5e5;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.alpha-card h3 {
+    color: #777;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.alpha-card h2 {
+    color: #111;
+    font-size: 30px;
+    margin: 12px 0 0;
+}
+
+.alpha-section {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    overflow-x: auto;
+}
+
+.alpha-section h2 {
+    color: #111;
+    margin-top: 0;
+}
+
+.alpha-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.alpha-table th {
+    background: #111;
+    color: white;
+    padding: 14px;
+    text-align: left;
+}
+
+.alpha-table td {
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+    color: #333;
+}
+
+.alpha-table tr:hover {
+    background: #f7f7f7;
+}
+
+.alpha-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.alpha-btn {
+    background: #111;
+    color: white !important;
+    padding: 13px 20px;
+    border-radius: 7px;
+    text-decoration: none !important;
+    font-weight: bold;
+}
+
+.alpha-btn:hover {
+    background: #444;
+}
+
+.alpha-bar-bg {
+    height: 14px;
+    background: #eee;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.alpha-bar {
+    height: 14px;
+    background: #111;
+    border-radius: 20px;
+}
+
+.alpha-month {
+    margin: 22px 0;
+}
+
+.alpha-month-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 10px;
+}
+</style>
+
+<div class="alpha-header">
+    <h1>ALPHA CLOTHING</h1>
+    <p>PREMIUM FASHION STORE | ADMIN DASHBOARD</p>
+</div>
+
+<!-- Statistics Cards -->
+
+<div class="alpha-cards">
+
+    <div class="alpha-card">
+        <h3>Total Products</h3>
+        <h2>{{ total_products }}</h2>
+    </div>
+
+    <div class="alpha-card">
+        <h3>Total Orders</h3>
+        <h2>{{ total_orders }}</h2>
+    </div>
+
+    <div class="alpha-card">
+        <h3>Pending Orders</h3>
+        <h2>{{ pending_orders }}</h2>
+    </div>
+
+    <div class="alpha-card">
+        <h3>Delivered Orders</h3>
+        <h2>{{ delivered_orders }}</h2>
+    </div>
+
+    <div class="alpha-card">
+        <h3>Total Sales</h3>
+        <h2>₹{{ total_sales }}</h2>
+    </div>
+
+</div>
+
+<!-- Monthly Sales Chart -->
+
+<div class="alpha-section">
+
+    <h2>Monthly Sales Overview</h2>
+
+    <p style="color:#777;">
+        Last 6 Months | Delivered Orders Only
+    </p>
+
+    {% for item in chart_data %}
+
+    <div class="alpha-month">
+
+        <div class="alpha-month-info">
+            <strong>{{ item.label }}</strong>
+            <strong>₹{{ item.amount }}</strong>
+        </div>
+
+        <div class="alpha-bar-bg">
+            <div class="alpha-bar"
+                 style="width:{{ item.width }}%;">
+            </div>
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <p>No sales data available.</p>
+
+    {% endfor %}
+
+</div>
+
+<!-- Recent Orders -->
+
+<div class="alpha-section">
+
+    <h2>Recent Orders</h2>
+
+    <table class="alpha-table">
+
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for order in recent_orders %}
+
+            <tr>
+                <td>
+                    <a href="/admin/products/order/{{ order.id }}/change/">
+                        #{{ order.id }}
+                    </a>
+                </td>
+
+                <td>{{ order.customer_name }}</td>
+
+                <td>₹{{ order.total_amount }}</td>
+
+                <td>{{ order.status }}</td>
+
+                <td>{{ order.created_at|date:"d M Y" }}</td>
+            </tr>
+
+        {% empty %}
+
+            <tr>
+                <td colspan="5">No orders found.</td>
+            </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<!-- Quick Actions -->
+
+<div class="alpha-section">
+
+    <h2>Quick Actions</h2>
+
+    <div class="alpha-actions">
+
+        <a class="alpha-btn"
+           href="/admin/products/product/add/">
+            + Add Product
+        </a>
+
+        <a class="alpha-btn"
+           href="/admin/products/product/">
+            Manage Products
+        </a>
+
+        <a class="alpha-btn"
+           href="/admin/products/order/">
+            Manage Orders
+        </a>
+
+        <a class="alpha-btn"
+           href="/admin/auth/user/">
+            Manage Customers
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
