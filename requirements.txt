@@ -6,3 +6,4 @@ dj-database-url
 psycopg2-binary
 cloudinary
 git+https://github.com/klis87/django-cloudinary-storage.git
+razorpay==2.0.2
